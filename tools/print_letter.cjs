@@ -19,12 +19,17 @@ async function main() {
     page.on('request', req => {if(/^https?:/.test(req.url()))external.push(req.url());});
     await page.goto(url+'?capture=1');
     const scenes = await page.locator('select option').count();
-    assert.equal(scenes,25);
+    const timeline=await page.evaluate(()=>JSON.parse(document.querySelector('#edition').textContent).shots);
+    assert.equal(scenes,timeline.length);
+    assert.equal(timeline[scenes-1].end,144.6);
+    assert.deepEqual(timeline.filter(s=>s.kind==='dispatch').map(s=>s.at),['01:42:04','01:42:04','01:42:04','01:42:07']);
     for(let i=0;i<scenes;i++){
       const size = await page.evaluate(index => window.printShot(index),i);
       assert.deepEqual(size,{width:1280,height:720});
       const overflow=await page.locator('.lines p').evaluateAll(nodes=>nodes.some(n=>n.scrollWidth>n.clientWidth+1));
       assert.equal(overflow,false,'Clipped text on shot '+i);
+      assert.equal(await page.locator('.art').evaluate(n=>n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1),false,'Art overflow on shot '+i);
+      if(timeline[i].kind==='dispatch')assert.equal(await page.locator('.wire').count(),timeline[i].count);
       await page.locator('.film').screenshot({path:path.join(output,'plate-'+String(i).padStart(2,'0')+'.png')});
     }
     await page.goto(url);
@@ -36,12 +41,12 @@ async function main() {
     await page.getByRole('button',{name:'暂停',exact:true}).click();
     await page.getByRole('button',{name:'静音',exact:true}).click();
     assert.equal(await page.locator('video').evaluate(v=>v.paused&&v.muted),true);
-    await page.locator('select').selectOption({label:'车铺'});
-    await page.waitForFunction(()=>!document.querySelector('video').seeking&&document.querySelector('.art h2')?.textContent==='自行车铺');
+    await page.locator('select').selectOption({label:'地区手账'});
+    await page.waitForFunction(()=>!document.querySelector('video').seeking&&document.querySelectorAll('.wire').length===4);
     await page.locator('.player').screenshot({path:path.join(output,'desktop.png')});
     await page.setViewportSize({width:390,height:844});
-    await page.locator('select').selectOption({label:'物价'});
-    await page.waitForFunction(()=>document.querySelector('.post strong')?.textContent==='物价');
+    await page.locator('select').selectOption({label:'鱼获'});
+    await page.waitForFunction(()=>!document.querySelector('video').seeking&&document.querySelector('.balance')?.textContent==='2,866');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.screenshot({path:path.join(output,'portrait.png')});
     await page.setViewportSize({width:844,height:390});

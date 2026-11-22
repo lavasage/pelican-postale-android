@@ -224,12 +224,13 @@ def game_music(name):
     return output,round(period*RATE)
 
 
-def soundtrack(shots):
+def soundtrack(shots, sections=None, wheel_shots=None, target=None):
     times=np.cumsum([0]+[s.seconds for s in shots]);audio=np.zeros(round(times[-1]*RATE))
     def layer(start,arr,level=1):
         pos=round(start*RATE);n=min(len(arr),len(audio)-pos)
         if n>0:audio[pos:pos+n]+=arr[:n]*level
-    sections=[(0,7,"office"),(7,14,"town"),(14,19,"dusk"),(19,23,"alps"),(23,len(shots),"coast")]
+    if sections is None:
+        sections=[(0,7,"office"),(7,14,"town"),(14,19,"dusk"),(19,23,"alps"),(23,len(shots),"coast")]
     for first,end,name in sections:
         notes,period=game_music(name);n=round((times[end]-times[first])*RATE)
         section=np.zeros(n)
@@ -243,14 +244,14 @@ def soundtrack(shots):
         return np.interp(np.arange(round(len(arr)*RATE/rate))*rate/RATE,np.arange(len(arr)),arr)
     for i,shot in enumerate(shots):
         if shot.cue:layer(times[i]+.16,clip(shot.cue),.53)
-    for idx in (3,4,19,20,22,23):
+    for idx in (wheel_shots if wheel_shots is not None else (3,4,19,20,22,23)):
         loop=clip("ratchet");n=round(shots[idx].seconds*RATE);bed=np.resize(loop,n)
         bed[:RATE//4]*=np.linspace(0,1,RATE//4);bed[-RATE//4:]*=np.linspace(1,0,RATE//4)
         layer(times[idx],bed,.21)
     audio=np.tanh(audio*1.42)
     audio*=.91/max(.45,float(np.max(np.abs(audio))))
     audio[-RATE:]*=np.linspace(1,0,RATE)
-    with wave.open(str(WORK/"letter.wav"),"wb") as f:
+    with wave.open(str(target or WORK/"letter.wav"),"wb") as f:
         f.setparams((1,2,RATE,0,"NONE","not compressed"));f.writeframes((audio*32767).astype("<i2").tobytes())
 
 

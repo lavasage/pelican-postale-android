@@ -40,6 +40,31 @@ figcaption{font:2.05cqw var(--serif);margin-top:1.25cqw}
 .seal b{font:bold 2.8cqw Georgia,serif}.seal small{font:.91cqw Georgia,serif;letter-spacing:.1em}
 .sign{position:absolute;left:64%;top:23%;font:3.9cqw/1.6 var(--serif)}
 .sign span{display:block;margin:1cqw 0;font:italic 2.45cqw Georgia,var(--serif);color:var(--red)}
+.post{width:12cqw}.post small{font:700 1.6cqw Consolas,monospace;letter-spacing:.035em}.post strong{font-size:2.5cqw}
+.memo{display:grid;grid-template-columns:40% 1fr;gap:4%;align-items:center;padding:2cqw 3cqw}
+.memo>img{width:100%;height:30cqw;object-fit:contain}.eyebrow{font:600 1.6cqw var(--sans);letter-spacing:.08em;color:#58685b}
+.memo h2,.dispatch h2,.ledger h2{margin:1.5cqw 0;font:700 4.4cqw/1.22 var(--serif);color:var(--red)}
+.aside{font:2.1cqw/1.6 var(--serif);max-width:31em}.memo .aside{max-width:20em}
+.equipment{height:78%;display:flex;align-items:center;justify-content:space-around}
+.unit{width:28%;display:grid;place-items:center;gap:1.6cqw;color:#5d706a}.unit b{font:2.4cqw var(--serif)}.unit small{font:1.7cqw var(--sans)}
+.device-icon{width:16cqw;height:9cqw;border:.55cqw solid currentColor;border-radius:.7cqw;display:grid;place-items:center;font:bold 2.3cqw Georgia,serif}
+.unit:nth-child(2) .device-icon{width:12cqw;height:9cqw;border-radius:1cqw}.unit:nth-child(3) .device-icon{width:5.8cqw;height:10.2cqw;border-radius:1.15cqw}
+.unit.active{color:var(--red)}.unit.active .device-icon{background:#f5debc}.unit.waiting{opacity:.47}
+.dispatch{padding:1.25cqw 3cqw}.dispatch h2{font-size:3.2cqw;margin:.7cqw 0 1.25cqw}
+.wire{display:flex;gap:2.4cqw;align-items:center;border-top:1px solid var(--rule);min-height:6.1cqw}
+.wire time{font:700 2.0cqw Consolas,monospace;color:#526c65}.wire p{font:2.35cqw var(--serif)}
+.wire.long p{font-size:1.98cqw}
+.wire:last-child{color:var(--red)}.wire:last-child time{color:inherit}
+.hearts-panel>img{background:#264e53;padding:1.8cqw;object-fit:contain;height:14cqw}
+.pause-panel{grid-template-columns:56% 1fr}.pause-panel>img{border:1px solid var(--rule);height:auto}
+.ledger{display:grid;grid-template-columns:48% 1fr;align-items:center;padding:2cqw 4cqw;gap:6%}
+.balance{font:700 9.1cqw/1.2 Georgia,serif;color:var(--red)}.ledger h2{font-size:3cqw;color:var(--ink)}
+.bars{border-left:1px solid var(--rule);padding-left:2.4cqw;display:grid;gap:1.1cqw}
+.catch{display:flex;align-items:center;gap:1cqw;font:2.2cqw Georgia,serif}.catch i{height:1.5cqw;background:#5e8077}.catch:last-child i{background:var(--red)}
+.proofs .items{height:89%;gap:2cqw}.proofs figure img{height:22cqw;object-fit:cover}.proofs figcaption{margin-top:.65cqw}
+.ending{position:relative;height:100%;background:var(--paper)}.ending>img{width:100%;height:100%;object-fit:cover}
+.ending .sign{left:61%;right:2%;top:19%;font:3.25cqw/1.5 var(--serif)}
+.ending .sign small{display:block;font:1.55cqw var(--sans);color:#69786b;margin-bottom:1.6cqw}
 .controls{display:flex;align-items:center;gap:12px;background:#233d3e;color:#fff3d9;padding:7px 14px;min-height:49px}
 button,select{font:inherit}button{background:none;border:0;color:inherit;cursor:pointer;min-width:42px;min-height:38px;font-size:18px}
 .controls button:hover,.controls button:focus-visible,.controls select:focus-visible{background:#385657}
@@ -52,7 +77,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .player:fullscreen{width:100%;height:100%;display:grid;align-content:center;background:#203132}.player:fullscreen .film,.player:fullscreen .controls{width:min(100%,calc((100svh - 49px)*16/9));margin:auto}
 @media(max-width:650px) and (orientation:portrait){
  .player{width:100%}.caption{gap:10px;min-height:130px;padding:12px 14px;align-items:flex-start}
- .post{width:auto;gap:5px;padding:3px 8px 0 0}.post small{font-size:10px;writing-mode:vertical-rl}.post strong{font-size:15px}
+ .post{min-width:55px;width:auto;gap:5px;padding:3px 8px 0 0}.post small{font-size:10px}.post strong{font-size:15px}
  .lines p{font-size:clamp(14px,3.65vw,20px);line-height:1.5;white-space:normal}.lines p+p{margin-top:4px}
  .controls{gap:5px;padding:5px}.controls button{min-width:34px;font-size:16px}.controls select{max-width:64px}.controls time{font-size:11px}
  .start span{font-size:14px;padding:6px 12px}.field-note{font-size:18px}.field-note span:last-child{font-size:12px}
@@ -86,21 +111,66 @@ function seal(){
 }
 function title(){
   const n=el('div','plate envelope'),text=el('div','letter-title');
-  text.append(el('p','fr','LE PETIT TOUR DE PÉLICAN'),el('h1','','给鹈鹕制作人的回信'),el('p','deck','由那个改了好几遍暂停键的人执笔'),el('p','edition','海岸邮局　·　导演剪辑版'));
+  text.append(el('p','fr','LE PETIT TOUR DE PÉLICAN'),el('h1','','给鹈鹕制作人的回信'),el('p','deck','由那个借了两分钟手机的人执笔'),el('p','edition','11 月 23 日　·　深夜来电特辑'));
   n.append(img('courier'),text,seal());return n;
 }
+function memo(image,eyebrow,headline,note,extra=''){
+  const n=el('div','plate memo '+extra),copy=el('div');
+  copy.append(el('p','eyebrow',eyebrow),el('h2','',headline),el('p','aside',note));
+  n.append(img(image),copy);return n;
+}
+function dispatch(count){
+  const slips=[
+    ['01:42:04','四辆车看起来没有区别啊，需要重新做设计'],
+    ['01:42:04','旅行手账-自行车铺-邮差商店'],
+    ['01:42:04','车的配饰和升级改装都放在自行车铺，买鹈鹕的衣服配饰吃喝道具在邮差商店'],
+    ['01:42:07','旅行手账按地区来排']
+  ];
+  const n=el('div','plate dispatch');
+  n.append(el('p','eyebrow','海岸邮局　/　制作人来电摘录'),el('h2','',count===4?'三秒以后，又来一封。':'请给电报员留一只手。'));
+  slips.slice(0,count).forEach(([t,line])=>{
+    const row=el('div',line.length>24?'wire long':'wire');row.append(el('time','',t),el('p','',line));n.append(row);
+  });return n;
+}
+function devices(step){
+  const n=el('div','plate'),row=el('div','equipment');
+  n.append(el('h2','','今晚到底借谁的屏幕？'));
+  ['模拟器','安卓平板','制作人的手机'].forEach((label,i)=>{
+    const unit=el('div','unit '+(i===step?'active':i>step?'waiting':''));
+    const status=i===0?'更新中':i===1?(step===1?'借到了':'连不上'):(step===1?'候场':'上场');
+    unit.append(el('span','device-icon',['MuMu','▭','●'][i]),el('b','',label),el('small','',status));row.append(unit);
+  });n.append(row);return n;
+}
+function ledger(){
+  const n=el('div','plate ledger'),left=el('div'),right=el('div','bars');
+  left.append(el('p','eyebrow','海岸邮局　/　查账摘录'),el('h2','','制作人的鱼钱包'),el('p','balance','2,866'),el('p','aside','这位储户提议涨价。'));
+  right.append(el('p','eyebrow','最近几局鱼获　/　条'));
+  [57,92,286,444].forEach(v=>{const r=el('div','catch'),bar=el('i');bar.style.width=(v/444*71)+'%';r.append(bar,el('span','',String(v)));right.append(r);});
+  n.append(left,right);return n;
+}
 function panel(s){
-  if(s.kind==='title')return title();
+  if(s.kind==='card')return memo(s.image,s.eyebrow,s.headline,s.note);
+  if(s.kind==='devices')return devices(s.step);
+  if(s.kind==='dispatch')return dispatch(s.count);
+  if(s.kind==='ledger')return ledger();
+  if(s.kind==='hearts')return memo('hearts','手机截图　/　局部放大','三颗心，一整排。','你在骑，我在旁边给爱心量间距。','hearts-panel');
+  if(s.kind==='stamps')return memo('bike0','邮票去哪儿了　/　结算时入账','攒邮票，换车架。','旅行和无尽每骑 230 米或收 24 条鱼得 1 枚。旅行送达再加 8 枚，每程最多 30 枚。');
+  if(s.kind==='pause')return memo('menu','早期暂停页　/　审稿记录',s.attempt===1?'请装修。':'六分钟后，又坐回工位。',s.attempt===1?'我把这页叫作「歇脚」。':'看来今晚能歇脚的只有鹈鹕。','pause-panel');
+  if(s.kind==='proofs'){
+    const n=el('div','plate proofs'),row=el('div','items');
+    n.append(el('h2','','同一间邮亭的两张画稿'));
+    for(const [id,label] of [['first','第一次交稿'],['pause','留下来的那只鸟']]){
+      const fig=el('figure');fig.append(img(id),el('figcaption','',label));row.append(fig);
+    }n.append(row);return n;
+  }
   if(s.kind==='photo')return img(s.image,'photo');
   if(s.kind==='end'){
-    const n=el('div');n.append(img('pause','photo'));n.style.height='100%';
-    const sign=el('div','sign');sign.append('下一封信，',el('br'),'路上再写。',el('span','','Codex 寄'));n.append(sign,seal());return n;
+    const n=el('div','ending');n.append(img('pause'));
+    const sign=el('div','sign');sign.append(el('small','','给还在拿着手机的你'), '下次你说「对了」，',el('br'),'我就先把车推出去。',el('span','','Codex 寄'));n.append(sign,seal());return n;
   }
-  const n=el('div','plate');n.append(el('h2','',s.heading));const row=el('div',s.kind==='prices'?'prices':'items');
+  const n=el('div','plate');n.append(el('h2','',s.heading));const row=el('div','items');
   for(const item of s.items){
-    if(s.kind==='prices'){
-      const bundle=el('div','price'),copy=el('p','',item[1]);copy.append(el('strong','',item[2]),el('small','','条沙丁鱼'));bundle.append(img(item[0]),copy);row.append(bundle);
-    }else{const fig=el('figure');fig.append(img(item[0]),el('figcaption','',item[1]));row.append(fig);}
+    const fig=el('figure');fig.append(img(item[0]),el('figcaption','',item[1]));row.append(fig);
   }
   n.append(row);return n;
 }
@@ -109,7 +179,7 @@ function draw(i){
   art.replaceChildren();if(!art.hidden)art.append(panel(s));
   foot.replaceChildren();
   if(s.lines.length){
-    const tag=el('div','post');tag.append(el('small','','海岸邮局'),el('strong','',s.name));
+    const tag=el('div','post');tag.append(el('small','',s.at||'海岸邮局'),el('strong','',s.speaker));
     const text=el('div','lines');s.lines.forEach(line=>text.append(el('p','',line)));
     const max=Math.max(...s.lines.map(line=>[...line].reduce((a,c)=>a+(c.charCodeAt(0)<128?.55:1),0)));
     text.style.setProperty('--caption-size',Math.min(2.55,82/max)+'cqw');foot.append(tag,text);

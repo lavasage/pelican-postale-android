@@ -5,10 +5,12 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import zipfile
 
 import numpy as np
 from PIL import Image, ImageFilter
 import director_cut as cut
+from letter_edit import sequence
 
 OUTPUT=cut.ROOT/"dist"
 WORK=cut.CUT/"web-letter"
@@ -46,23 +48,15 @@ def art_assets():
         with Image.open(path) as im:
             images[key]=flat_image(im.crop(box) if box else im,limit)
     load("courier",cut.CUT/"rider-shop-ref.png")
-    stretch=cut.TAKES/"stretch.png"
-    load("stretch",stretch)
-    with Image.open(stretch) as im:
-        w,h=im.size;images["oval"]=flat_image(im.crop((round(w*.54),0,w,round(h*.60))))
     load("wardrobe",cut.CUT/"costume-proof.jpg")
-    with Image.open(cut.CUT/"costume-proof.jpg") as im:
-        w,h=im.size;images["duck"]=flat_image(im.crop((0,round(h*.52),w//2,round(h*.99))))
+    load("duck",cut.CUT/"costume-proof.jpg",(0,284,640,576))
     load("menu",cut.TAKES/"edition12-4.png")
-    load("first",cut.WORK/"early-pause.png")
-    with Image.open(cut.WORK/"early-pause.png") as im:
-        w,h=im.size;images["portrait"]=flat_image(im.crop((0,round(h*.12),round(w*.62),round(h*.98))))
+    load("hearts",cut.CUT/"cover.png",(2020,33,2566,135))
     load("pause",cut.RES/"halte_postale.webp")
-    for i in range(4):
-        load("bike"+str(i),cut.RES/"bicycles.webp",(0,i*180,256,(i+1)*180))
-        with Image.open(cut.RES/"gull_stamps.webp") as im:
-            w,h=im.width//2,im.height//2;x=i%2*w;y=i//2*h
-            images["gull"+str(i)]=flat_image(im.crop((x,y,x+w,y+h)),(360,360))
+    load("bike0",cut.RES/"bicycles.webp",(0,0,256,180))
+    with zipfile.ZipFile(cut.ROOT/"handoff/对话与开发交接.zip") as archived:
+        with Image.open(io.BytesIO(archived.read("插画演进/01.jpg"))) as original:
+            images["first"]=flat_image(original)
     for slot in (6,0,1,2):
         x,y=slot%4*256,slot//4*192
         load("item"+str(slot),cut.RES/"counter_stock.webp",(x,y,x+256,y+192))
@@ -71,24 +65,11 @@ def art_assets():
 
 def layout(shots):
     entries=[];frames=0
-    photos={"白边":"stretch","邮戳":"oval","试衣":"wardrobe","低头":"duck","歇脚":"menu","初稿":"first","退稿":"portrait","定稿":"pause"}
     for shot in shots:
         n=round(shot.seconds*FPS)
-        entry=dict(begin=frames/FPS,end=(frames+n)/FPS,name=shot.chapter,lines=shot.lines)
+        entry=dict(begin=frames/FPS,end=(frames+n)/FPS,name=shot.chapter,lines=shot.lines,
+                   at=shot.at,speaker=shot.speaker,**shot.panel)
         frames+=n
-        if shot.media.suffix==".mp4":entry["kind"]="film"
-        elif shot.chapter in photos:entry.update(kind="photo",image=photos[shot.chapter])
-        elif shot.chapter=="来信":entry["kind"]="title"
-        elif shot.chapter=="回邮":entry["kind"]="end"
-        elif shot.chapter=="橱窗":
-            entry.update(kind="gallery",heading="邮差商店",items=list(zip(("item6","item0","item1","item2"),("冰镇柠檬水","海军条纹背心","夕照披肩","琥珀飞行镜"))))
-        elif shot.chapter=="车铺":
-            entry.update(kind="gallery",heading="自行车铺",items=[(f"bike{i}",name) for i,name in enumerate(("海岸邮差号","柠檬轻骑号","阿尔卑斯号","午夜特快号"))])
-        elif shot.chapter=="物价":
-            entry.update(kind="prices",heading="海岸邮局 · 今日价签",items=[("item6","柠檬水","28"),("item0","条纹背心","128")])
-        elif shot.chapter=="小鸥":
-            entry.update(kind="gallery",heading="小鸥的观察簿",items=[(f"gull{i}",name) for i,name in enumerate(("展翅起跳","精准接鱼","穿越风圈","路上磕碰"))])
-        else:raise ValueError(shot.chapter)
         entries.append(entry)
     return entries
 
@@ -110,7 +91,7 @@ def mux(ff,lengths,prefix,file,audio,copy_audio=False):
 def prepare(ff,shots):
     for i,s in enumerate(shots):
         frames=round(s.seconds*FPS)
-        if s.media.suffix==".mp4":
+        if s.media is not None:
             source=["-ss",s.start,"-i",s.media]
             # Regularize frame timing before scaling; preserve the original aspect ratio.
             filt=(f"fps={FPS},hqdn3d=1.4:1.0:2.0:1.5,scale={WIDTH}:{STAGE}:"
@@ -120,8 +101,10 @@ def prepare(ff,shots):
             source=["-f","lavfi","-i",f"color=c=0xf4ead6:s={WIDTH}x{STAGE}:r={FPS}"]
             filt="setsar=1"
         ffmpeg(ff,*source,"-vf",filt,*h264(frames,17),f"source-{i:02d}.mp4")
-    music=cut.WORK/"letter.wav"
-    if not music.exists():cut.soundtrack(shots)
+    music=WORK/"correspondence.wav"
+    starts=[i for i,s in enumerate(shots) if s.score]
+    sections=[(i,end,shots[i].score) for i,end in zip(starts,starts[1:]+[len(shots)])]
+    cut.soundtrack(shots,sections,[i for i,s in enumerate(shots) if s.riding],music)
     track=WORK/"footage.mp4";mux(ff,[s.seconds for s in shots],"source",track,music)
     data=dict(shots=layout(shots),images=art_assets(),media=uri(track.read_bytes(),"video/mp4"),total=round(sum(s.seconds for s in shots),3))
     payload=json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
@@ -160,7 +143,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("action",choices=["prepare","refresh","finish"]);p.add_argument("ffmpeg",nargs="?",default="ffmpeg");args=p.parse_args()
     WORK.mkdir(parents=True,exist_ok=True);cut.WORK.mkdir(parents=True,exist_ok=True)
-    if args.action=="prepare":prepare(args.ffmpeg,cut.sequence())
+    if args.action=="prepare":prepare(args.ffmpeg,sequence())
     elif args.action=="refresh":write_page(embedded())
     else:finish(args.ffmpeg)
 
