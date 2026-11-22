@@ -12,3 +12,5 @@ dist/*
 !dist/Pelican-Player-Cut.mp4
 !dist/Pelican-Making-Of.mp4
 !dist/Pelican-Directors-Letter.mp4
+!dist/Pelican-Letter.html
+!dist/Pelican-Letter-HTML.mp4

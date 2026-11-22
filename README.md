@@ -4,7 +4,9 @@
 
 本次交付版本为 **0.13.1**（versionCode 6）。在工作机克隆私有仓库后，解压 `handoff/对话与开发交接.zip`，先读「接续说明.md」，再读「聊天记录.md」。原型和产品升级方案在 `reference/`。用 Codex 打开克隆目录即可带着这些记录开新对话。
 
-`dist/` 内有 APK 和三条无旁白短片。玩家实录为 20.1 秒，开发吐槽短版为 24.5 秒。导演剪辑《给鹈鹕制作人的回信》为 2 分 24.6 秒，文件名为 `Pelican-Directors-Letter.mp4`。
+`dist/` 内有 APK、20.1 秒玩家实录、24.5 秒开发吐槽短版和 2 分 24.6 秒的导演剪辑《给鹈鹕制作人的回信》。新版 `Pelican-Letter.html` 可下载到本地，用浏览器离线打开；录屏、配乐、字幕和插画均在文件内。点「播放回信」开始，也可以拖动进度或从下拉框跳到某一章。适合直接分享的视频是 `Pelican-Letter-HTML.mp4`。
+
+回信的版式源码在 `tools/letter_player.html`。修改版式后，执行 `python tools/html_letter.py refresh` 将版式应用到现有 HTML。配置 Playwright 和 Edge 后，运行 `node tools/print_letter.cjs <Edge 可执行文件路径>` 渲染浏览器版面，再运行 `python tools/html_letter.py finish <支持 libx264 的 FFmpeg 路径>`。这两步直接使用已交付 HTML 中的媒体，可在克隆仓库后重导。Python 步骤使用 Pillow 和 NumPy。
 
 Android 原生横屏骑行小游戏。点明信片上的「盖戳启程」直接开始旅行；封面随手机本地时间巡航。没有账户、广告、网络权限、连签或体力。应用不会推送提醒。
 

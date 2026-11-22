@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#203132">
+<title>给鹈鹕制作人的回信</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light;--paper:#f4ead6;--ink:#25494c;--red:#a74834;--rule:#c2b59a;--serif:"STZhongsong","Songti SC","Noto Serif CJK SC",serif;--sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+body{margin:0;min-height:100svh;background:#203132;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;font-family:var(--sans)}
+.player{min-width:0;width:min(100%,calc((100svh - 68px)*16/9),1600px);background:var(--paper)}
+.film{position:relative;isolation:isolate;container-type:inline-size;background:var(--paper);width:100%;user-select:none}
+.stage{position:relative;width:100%;aspect-ratio:1280/568;overflow:hidden;background:#f3ead7}
+video,.art,.poster{position:absolute;inset:0;width:100%;height:100%}video{display:block;object-fit:contain}
+.art,.poster{background:var(--paper);overflow:hidden}.poster{cursor:pointer;z-index:2}
+img{display:block;max-width:100%}.photo{width:100%;height:100%;object-fit:contain}
+.caption{min-height:11.875cqw;display:flex;align-items:center;padding:1.35cqw 2.65cqw;gap:1.85cqw;background:var(--paper);border-top:2px solid #c7b99a}
+.post{width:9.5cqw;align-self:stretch;flex:none;display:flex;flex-direction:column;justify-content:center;gap:.45cqw;border-right:2px solid var(--rule)}
+.post small{font:1.25cqw var(--sans);color:#6c7161;letter-spacing:.22em}
+.post strong{font:2.55cqw var(--serif);color:var(--red)}.lines{flex:1;min-width:0}
+.lines p{margin:0;font:var(--caption-size,2.4cqw)/1.56 var(--sans);white-space:nowrap;letter-spacing:0}
+.field-note{display:flex;justify-content:space-between;align-items:center;width:100%;font:2.3cqw var(--serif)}
+.field-note span:last-child{font:1.6cqw Georgia,serif;color:#677164;letter-spacing:.1em}
+.plate{height:100%;position:relative;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);margin:0 2.55%;padding:1.7cqw .45cqw}
+.art:has(.plate),.poster:has(.plate){padding:2.5cqw 0}
+h1,h2,p{margin:0}.plate h2{font:2.9cqw var(--serif)}
+.items{display:flex;align-items:center;justify-content:space-evenly;height:83%;gap:1.5cqw}
+figure{margin:0;flex:1;min-width:0;text-align:center}
+figure img{width:100%;height:18cqw;object-fit:contain}
+figcaption{font:2.05cqw var(--serif);margin-top:1.25cqw}
+.prices{display:flex;justify-content:space-around;align-items:center;height:85%}.price{display:flex;gap:1.5cqw;align-items:center}
+.price img{width:19cqw;height:18cqw;object-fit:contain}.price p{font:2.1cqw var(--serif)}
+.price strong{display:block;font:bold 5.4cqw Georgia,serif;color:var(--red)}.price small{font:1.65cqw var(--sans)}
+.envelope{display:flex;align-items:center;gap:3cqw;padding:0 2cqw}.envelope>img{width:34%;height:100%;object-fit:contain}
+.letter-title{flex:1}.letter-title h1{font:5.0cqw/1.5 var(--serif);margin:.9cqw 0}
+.fr{font:bold 1.5cqw Georgia,serif;color:#637366;letter-spacing:.09em}
+.deck{font:2.1cqw var(--serif)}.edition{font:1.65cqw var(--sans);color:var(--red);margin-top:2.7cqw}
+.seal{position:absolute;right:5%;bottom:7%;width:7.4cqw;aspect-ratio:1;border:.29cqw double var(--red);border-radius:50%;display:grid;align-content:center;justify-items:center;line-height:1;color:var(--red);background:var(--paper)}
+.seal b{font:bold 2.8cqw Georgia,serif}.seal small{font:.91cqw Georgia,serif;letter-spacing:.1em}
+.sign{position:absolute;left:64%;top:23%;font:3.9cqw/1.6 var(--serif)}
+.sign span{display:block;margin:1cqw 0;font:italic 2.45cqw Georgia,var(--serif);color:var(--red)}
+.controls{display:flex;align-items:center;gap:12px;background:#233d3e;color:#fff3d9;padding:7px 14px;min-height:49px}
+button,select{font:inherit}button{background:none;border:0;color:inherit;cursor:pointer;min-width:42px;min-height:38px;font-size:18px}
+.controls button:hover,.controls button:focus-visible,.controls select:focus-visible{background:#385657}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f1bb69;outline-offset:2px}
+.controls time{font:13px ui-monospace,Consolas,monospace;white-space:nowrap;font-variant-numeric:tabular-nums}
+.controls input{flex:1;min-width:25px;accent-color:#e9b76e;cursor:pointer}
+.controls select{background:#233d3e;color:#fff3d9;border:1px solid #677c73;border-radius:4px;max-width:88px;padding:4px;font-size:13px}
+.start{position:absolute;inset:0;z-index:3;color:var(--ink);padding:0;border:0}.start span{position:absolute;bottom:6%;left:5%;padding:.65cqw 1.55cqw;background:var(--ink);color:var(--paper);font:1.65cqw var(--sans);border-radius:.2cqw}
+.error{padding:12px;color:#8d3327;background:var(--paper)}
+.player:fullscreen{width:100%;height:100%;display:grid;align-content:center;background:#203132}.player:fullscreen .film,.player:fullscreen .controls{width:min(100%,calc((100svh - 49px)*16/9));margin:auto}
+@media(max-width:650px) and (orientation:portrait){
+ .player{width:100%}.caption{gap:10px;min-height:130px;padding:12px 14px;align-items:flex-start}
+ .post{width:auto;gap:5px;padding:3px 8px 0 0}.post small{font-size:10px;writing-mode:vertical-rl}.post strong{font-size:15px}
+ .lines p{font-size:clamp(14px,3.65vw,20px);line-height:1.5;white-space:normal}.lines p+p{margin-top:4px}
+ .controls{gap:5px;padding:5px}.controls button{min-width:34px;font-size:16px}.controls select{max-width:64px}.controls time{font-size:11px}
+ .start span{font-size:14px;padding:6px 12px}.field-note{font-size:18px}.field-note span:last-child{font-size:12px}
+}
+html.capture body{display:block;background:var(--paper);min-height:0}html.capture .player{width:1280px}html.capture .controls{display:none}
+</style>
+</head>
+<body><main class="player" aria-label="给鹈鹕制作人的回信">
+<div class="film"><div class="stage">
+<video playsinline preload="auto" aria-label="玩家原始试玩影像"></video><div class="art" hidden></div>
+<div class="poster"></div><button class="start" aria-label="播放回信"><span>▷　播放回信</span></button>
+</div><div class="caption"></div></div>
+<nav class="controls" aria-label="播放控制"><button class="toggle" aria-label="播放">▶</button>
+<time>0:00 / 2:24</time><input class="seek" type="range" min="0" step=".01" value="0" aria-label="播放进度">
+<select aria-label="跳到章节"></select><button class="mute" aria-label="静音">♫</button>
+<button class="full" aria-label="全屏">⛶</button></nav>
+<p class="error" role="status" hidden></p></main>
+<script type="application/json" id="edition">__EDITION__</script>
+<script>
+'use strict';
+const {shots,images,media,total}=JSON.parse(document.querySelector('#edition').textContent);
+const $=s=>document.querySelector(s), video=$('video'), art=$('.art'), foot=$('.caption');
+const poster=$('.poster'),start=$('.start'),seek=$('.seek'),select=$('select');
+let current=-1,opened=false;
+function el(tag,klass,value){
+  const n=document.createElement(tag);if(klass)n.className=klass;if(value!==undefined)n.textContent=value;return n;
+}
+function img(id,klass=''){const n=el('img',klass);n.alt='';n.src=images[id];return n;}
+function seal(){
+  const n=el('div','seal');n.append(el('small','','POSTES'),el('b','','07'),el('small','','PÉLICAN'));return n;
+}
+function title(){
+  const n=el('div','plate envelope'),text=el('div','letter-title');
+  text.append(el('p','fr','LE PETIT TOUR DE PÉLICAN'),el('h1','','给鹈鹕制作人的回信'),el('p','deck','由那个改了好几遍暂停键的人执笔'),el('p','edition','海岸邮局　·　导演剪辑版'));
+  n.append(img('courier'),text,seal());return n;
+}
+function panel(s){
+  if(s.kind==='title')return title();
+  if(s.kind==='photo')return img(s.image,'photo');
+  if(s.kind==='end'){
+    const n=el('div');n.append(img('pause','photo'));n.style.height='100%';
+    const sign=el('div','sign');sign.append('下一封信，',el('br'),'路上再写。',el('span','','Codex 寄'));n.append(sign,seal());return n;
+  }
+  const n=el('div','plate');n.append(el('h2','',s.heading));const row=el('div',s.kind==='prices'?'prices':'items');
+  for(const item of s.items){
+    if(s.kind==='prices'){
+      const bundle=el('div','price'),copy=el('p','',item[1]);copy.append(el('strong','',item[2]),el('small','','条沙丁鱼'));bundle.append(img(item[0]),copy);row.append(bundle);
+    }else{const fig=el('figure');fig.append(img(item[0]),el('figcaption','',item[1]));row.append(fig);}
+  }
+  n.append(row);return n;
+}
+function draw(i){
+  if(i===current)return;current=i;const s=shots[i];art.hidden=s.kind==='film';
+  art.replaceChildren();if(!art.hidden)art.append(panel(s));
+  foot.replaceChildren();
+  if(s.lines.length){
+    const tag=el('div','post');tag.append(el('small','','海岸邮局'),el('strong','',s.name));
+    const text=el('div','lines');s.lines.forEach(line=>text.append(el('p','',line)));
+    const max=Math.max(...s.lines.map(line=>[...line].reduce((a,c)=>a+(c.charCodeAt(0)<128?.55:1),0)));
+    text.style.setProperty('--caption-size',Math.min(2.55,82/max)+'cqw');foot.append(tag,text);
+  }else{const note=el('div','field-note');note.append(el('span','','玩家真机实录'),el('span','',s.name==='雪山'?'LES ALPES  /  EN ROUTE':'LES ALPES  /  HALTE'));foot.append(note);}
+  select.value=String(i);
+}
+function indexAt(t){const i=shots.findIndex(s=>t<s.end-0.00001);return i<0?shots.length-1:i;}
+function clock(t){t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function sync(t=video.currentTime){
+  draw(indexAt(t));seek.value=t;$('.controls time').textContent=clock(t)+' / '+clock(total);
+  seek.setAttribute('aria-valuetext',clock(t));
+}
+function reveal(){opened=true;poster.hidden=start.hidden=true;}
+function report(msg){const n=$('.error');n.textContent=msg;n.hidden=!msg;}
+async function play(){
+  reveal();if(video.ended||video.currentTime>=total-.02)video.currentTime=0;
+  try{await video.play();report('');}catch(e){report('暂时无法播放。请用支持 MP4 的浏览器打开此 HTML 文件。');}
+}
+function toggle(){if(video.paused)play();else video.pause();}
+function jump(t){reveal();video.currentTime=Math.min(total,Math.max(0,t));sync(video.currentTime);}
+function state(){
+  const playing=!video.paused&&!video.ended,n=$('.toggle');n.textContent=playing?'Ⅱ':video.ended?'↻':'▶';
+  n.setAttribute('aria-label',playing?'暂停':video.ended?'重播':'播放');
+}
+async function fullscreen(){
+  if(document.fullscreenElement){await document.exitFullscreen();return;}
+  try{await $('.player').requestFullscreen();}catch{report('当前浏览器未提供全屏播放。');}
+}
+function muted(){video.muted=!video.muted;const n=$('.mute');n.textContent=video.muted?'静':'♫';n.setAttribute('aria-label',video.muted?'打开声音':'静音');}
+shots.forEach((s,i)=>{const o=el('option','',s.name);o.value=i;select.append(o);});
+select.addEventListener('change',()=>jump(shots[Number(select.value)].begin));
+seek.max=total;seek.addEventListener('input',()=>jump(Number(seek.value)));
+$('.toggle').onclick=toggle;start.onclick=play;$('.mute').onclick=muted;$('.full').onclick=fullscreen;
+$('.stage').addEventListener('click',e=>{if(opened&&!start.contains(e.target))toggle();});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,button')||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.code==='Space'){e.preventDefault();toggle();}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();jump(video.currentTime+(e.code==='ArrowRight'?5:-5));}
+});
+video.onplay=video.onpause=state;video.onended=()=>{state();sync(total);};
+video.addEventListener('timeupdate',()=>sync());video.addEventListener('seeked',()=>sync());video.addEventListener('seeking',()=>sync());
+if(video.requestVideoFrameCallback){function frame(_,meta){sync(meta.mediaTime);video.requestVideoFrameCallback(frame);}video.requestVideoFrameCallback(frame);}
+video.onerror=()=>report('这台浏览器无法解码影片，请换用支持 H.264 的浏览器。');
+poster.append(title());sync(0);
+if(new URLSearchParams(location.search).has('capture')){
+  document.documentElement.classList.add('capture');reveal();
+  window.printShot=async i=>{
+    draw(i);await Promise.all([...art.querySelectorAll('img')].map(n=>n.decode()));await document.fonts.ready;
+    return {width:$('.film').offsetWidth,height:$('.film').offsetHeight};
+  };
+}else{video.src=media;}
+</script></body></html>
