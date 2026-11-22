@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'fr.postale.pelican'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'fr.postale.pelican'
+        minSdk 29
+        targetSdk 35
+        versionCode 6
+        versionName '0.13.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

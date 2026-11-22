@@ -1,0 +1,10 @@
+gradle.beforeProject { project ->
+    if (project.path == ':app') project.plugins.withId('com.android.application') {
+        project.androidComponents.finalizeDsl { dsl ->
+            def fixtures = new File(project.rootDir, "tools/device-proof")
+            dsl.defaultConfig.applicationId = 'fr.postale.pelican.proofkit'
+            dsl.sourceSets.debug.java.srcDir(new File(fixtures, 'java'))
+            dsl.sourceSets.debug.manifest.srcFile(new File(fixtures, 'AndroidManifest.xml'))
+        }
+    }
+}
